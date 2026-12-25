@@ -11,7 +11,7 @@ Code that is written against Apple's library builds against this one when its ma
 | Apple's name | What gives it here |
 |---|---|
 | `URLSessionTransport.send`: one exchange over the caller's `URLSession`, whole or streamed both ways | http-client, in place of Apple's session delegate, its bridge from a body to a stream, its bounded buffer and swift-collections |
-| `HTTPRequest`, `HTTPResponse`, `HTTPBody` in the API | the forks [apple-swift-http-types](https://github.com/rule-forks/apple-swift-http-types) and [apple-swift-openapi-runtime](https://github.com/rule-forks/apple-swift-openapi-runtime) |
+| `HTTPRequest`, `HTTPResponse`, `HTTPBody` in the API | the forks [swift-http-types](https://github.com/rule-forks/swift-http-types) and [swift-openapi-runtime](https://github.com/rule-forks/swift-openapi-runtime) |
 | `Configuration`, `RequestOverrides`, `RequestMetadata`, `HTTPBodyProcessingMode` | Apple's names and defaults |
 | The `URLRequest`: the path put after the base URL, repeated `Cookie` fields joined with `; `, field values as ISO Latin 1 | Apple's choices, written again here |
 
@@ -34,18 +34,18 @@ platforms: [.macOS("27.0"), .iOS("27.0")]
 SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. The code of a generated client also takes the runtime and the HTTP types, and those must be the forks as well:
 
 ```swift
-.package(url: "https://github.com/rule-forks/apple-swift-openapi-runtime", branch: "main")
-.product(name: "OpenAPIRuntime", package: "apple-swift-openapi-runtime")
-.package(url: "https://github.com/rule-forks/apple-swift-http-types", branch: "main")
-.product(name: "HTTPTypes", package: "apple-swift-http-types")
+.package(url: "https://github.com/rule-forks/swift-openapi-runtime", branch: "main")
+.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")
+.package(url: "https://github.com/rule-forks/swift-http-types", branch: "main")
+.product(name: "HTTPTypes", package: "swift-http-types")
 ```
 
 Where another dependency still takes Apple's package, the root package also sets mirrors, and SwiftPM fetches the forks in their place. Write each address as the other dependency writes it, with `.git` where it does:
 
 ```sh
 swift package config set-mirror --original https://github.com/apple/swift-openapi-urlsession --mirror https://github.com/rule-forks/apple-swift-openapi-urlsession
-swift package config set-mirror --original https://github.com/apple/swift-openapi-runtime --mirror https://github.com/rule-forks/apple-swift-openapi-runtime
-swift package config set-mirror --original https://github.com/apple/swift-http-types --mirror https://github.com/rule-forks/apple-swift-http-types
+swift package config set-mirror --original https://github.com/apple/swift-openapi-runtime --mirror https://github.com/rule-forks/swift-openapi-runtime
+swift package config set-mirror --original https://github.com/apple/swift-http-types --mirror https://github.com/rule-forks/swift-http-types
 ```
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
