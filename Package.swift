@@ -1,81 +1,99 @@
-// swift-tools-version:6.1
-//===----------------------------------------------------------------------===//
-//
-// This source file is part of the SwiftOpenAPIGenerator open source project
-//
-// Copyright (c) 2023 Apple Inc. and the SwiftOpenAPIGenerator project authors
-// Licensed under Apache License v2.0
-//
-// See LICENSE.txt for license information
-// See CONTRIBUTORS.txt for the list of SwiftOpenAPIGenerator project authors
-//
-// SPDX-License-Identifier: Apache-2.0
-//
-//===----------------------------------------------------------------------===//
-import Foundation
+// swift-tools-version: 6.4
+
 import PackageDescription
 
-// General Swift-settings for all targets.
-var swiftSettings: [SwiftSetting] = [
-    // https://github.com/apple/swift-evolution/blob/main/proposals/0335-existential-any.md
-    // Require `any` for existential types.
-    .enableUpcomingFeature("ExistentialAny")
-]
-
-// Strict concurrency is enabled in CI; use this environment variable to enable it locally.
-if ProcessInfo.processInfo.environment["SWIFT_OPENAPI_STRICT_CONCURRENCY"].flatMap(Bool.init) ?? false {
-    swiftSettings.append(contentsOf: [
-        .define("SWIFT_OPENAPI_STRICT_CONCURRENCY"), .enableExperimentalFeature("StrictConcurrency"),
-    ])
-}
+let nio: [Platform] = [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux, .android]
 
 let package = Package(
-    name: "swift-openapi-urlsession",
-    platforms: [.macOS(.v10_15), .macCatalyst(.v13), .iOS(.v13), .tvOS(.v13), .watchOS(.v6), .visionOS(.v1)],
-    products: [.library(name: "OpenAPIURLSession", targets: ["OpenAPIURLSession"])],
+    name: "apple-swift-openapi-urlsession",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "OpenAPIURLSession", targets: ["OpenAPIURLSession"])
+    ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.11.0", traits: []),
-        .package(url: "https://github.com/apple/swift-http-types", from: "1.0.0"),
-        .package(url: "https://github.com/apple/swift-collections", from: "1.0.0"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+        .package(url: "https://github.com/rule-forks/apple-swift-http-types", branch: "main"),
+        .package(url: "https://github.com/rule-forks/apple-swift-openapi-runtime", branch: "main"),
+        .package(url: "https://github.com/apple/swift-nio", from: "2.62.0"),
     ],
     targets: [
         .target(
             name: "OpenAPIURLSession",
             dependencies: [
-                .product(name: "DequeModule", package: "swift-collections"),
-                .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
-                .product(name: "HTTPTypes", package: "swift-http-types"),
-            ],
-            swiftSettings: swiftSettings
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "HTTP Client Foundation Integration", package: "http-client"),
+                .product(name: "HTTPTypes", package: "apple-swift-http-types"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Lock", package: "lock"),
+                .product(name: "OpenAPIRuntime", package: "apple-swift-openapi-runtime"),
+            ]
         ),
         .testTarget(
             name: "OpenAPIURLSessionTests",
-            dependencies: ["OpenAPIURLSession"],
-            swiftSettings: swiftSettings
+            dependencies: [
+                .target(name: "OpenAPIURLSession"),
+                .product(name: "HTTPTypes", package: "apple-swift-http-types"),
+                .product(name: "OpenAPIRuntime", package: "apple-swift-openapi-runtime"),
+                .product(name: "NIO", package: "swift-nio", condition: .when(platforms: nio)),
+                .product(name: "NIOCore", package: "swift-nio", condition: .when(platforms: nio)),
+                .product(name: "NIOHTTP1", package: "swift-nio", condition: .when(platforms: nio)),
+                .product(name: "NIOPosix", package: "swift-nio", condition: .when(platforms: nio)),
+            ]
         ),
-    ]
+        .testTarget(
+            name: "OpenAPIURLSession Fork Tests",
+            dependencies: [
+                .target(name: "OpenAPIURLSession"),
+                .product(name: "HTTPTypes", package: "apple-swift-http-types"),
+                .product(name: "OpenAPIRuntime", package: "apple-swift-openapi-runtime"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
 )
 
-#if !os(Windows) // NIO not yet supported on Windows
-// Test-only dependencies.
-package.dependencies += [.package(url: "https://github.com/apple/swift-nio", from: "2.62.0")]
-package.targets.forEach { target in
-    if target.name == "OpenAPIURLSessionTests" {
-        target.dependencies += [.product(name: "NIOTestUtils", package: "swift-nio")]
-    }
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }
-#endif
 
-// ---    STANDARD CROSS-REPO SETTINGS DO NOT EDIT   --- //
-for target in package.targets {
-    switch target.type {
-    case .regular, .test, .executable:
-        var settings = target.swiftSettings ?? []
-        // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
-        settings.append(.enableUpcomingFeature("MemberImportVisibility"))
-        target.swiftSettings = settings
-    case .macro, .plugin, .system, .binary: ()  // not applicable
-    @unknown default: ()  // we don't know what to do here, do nothing
-    }
+for target in package.targets where target.type == .test {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+        ]
 }
-// --- END: STANDARD CROSS-REPO SETTINGS DO NOT EDIT --- //
+
+for target in package.targets where target.name == "OpenAPIURLSession Fork Tests" {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .enableUpcomingFeature("ImmutableWeakCaptures"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        ]
+}
