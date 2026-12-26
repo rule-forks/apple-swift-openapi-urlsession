@@ -1,4 +1,4 @@
-# apple-swift-openapi-urlsession
+# swift-openapi-urlsession
 
 Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
@@ -21,8 +21,8 @@ Code that is written against Apple's library builds against this one when its ma
 .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession")
 
 // This fork
-.package(url: "https://github.com/rule-forks/apple-swift-openapi-urlsession", branch: "main")
-.product(name: "OpenAPIURLSession", package: "apple-swift-openapi-urlsession")
+.package(url: "https://github.com/rule-forks/swift-openapi-urlsession", branch: "main")
+.product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession")
 ```
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
@@ -31,7 +31,7 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. The code of a generated client also takes the runtime and the HTTP types, and those must be the forks as well:
+SwiftPM names a package by the last part of its URL, so the `package:` name stays the one Apple's manifest uses. The code of a generated client also takes the runtime and the HTTP types, and those must be the forks as well:
 
 ```swift
 .package(url: "https://github.com/rule-forks/swift-openapi-runtime", branch: "main")
@@ -43,7 +43,7 @@ SwiftPM names a package by the last part of its URL, so the `package:` name chan
 Where another dependency still takes Apple's package, the root package also sets mirrors, and SwiftPM fetches the forks in their place. Write each address as the other dependency writes it, with `.git` where it does:
 
 ```sh
-swift package config set-mirror --original https://github.com/apple/swift-openapi-urlsession --mirror https://github.com/rule-forks/apple-swift-openapi-urlsession
+swift package config set-mirror --original https://github.com/apple/swift-openapi-urlsession --mirror https://github.com/rule-forks/swift-openapi-urlsession
 swift package config set-mirror --original https://github.com/apple/swift-openapi-runtime --mirror https://github.com/rule-forks/swift-openapi-runtime
 swift package config set-mirror --original https://github.com/apple/swift-http-types --mirror https://github.com/rule-forks/swift-http-types
 ```

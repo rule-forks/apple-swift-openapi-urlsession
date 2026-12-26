@@ -5,7 +5,7 @@ import PackageDescription
 let nio: [Platform] = [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux, .android]
 
 let package = Package(
-    name: "apple-swift-openapi-urlsession",
+    name: "swift-openapi-urlsession",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
