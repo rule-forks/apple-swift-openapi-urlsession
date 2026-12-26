@@ -43,7 +43,7 @@ extension URLSession {
             let response = try await exchange.streaming.send(exchange.message(holding: [Byte]?.none))
             guard let body = response.content else { return (try HTTPResponse(response), nil) }
             var content: [UInt8] = []
-            for try await piece in body { content.append(contentsOf: piece.lazy.map(\.bitPattern)) }
+            for try await piece in body { content.append(contentsOf: [UInt8](bitPatterns: piece)) }
             return (
                 try HTTPResponse(response),
                 HTTPBody(content, length: HTTPBody.Length(body.length), iterationBehavior: .multiple)

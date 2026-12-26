@@ -15,7 +15,7 @@
         mutating func next() async throws -> ArraySlice<UInt8>? {
             guard !Task.isCancelled else { return nil }
             do throws(HTTP.Client.Error) {
-                return try await reader.next(isolation: #isolation)?.map(\.bitPattern)[...]
+                return try await reader.next(isolation: #isolation).map { [UInt8](bitPatterns: $0)[...] }
             } catch {
                 throw failure.first ?? error
             }

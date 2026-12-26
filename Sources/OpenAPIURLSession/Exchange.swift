@@ -44,7 +44,7 @@ extension Exchange {
             var pieces = body.makeAsyncIterator()
             return HTTP.Client.Reader { () async throws(HTTP.Client.Error) -> [Byte]? in
                 do throws(any Swift.Error) {
-                    return try await pieces.next(isolation: #isolation)?.map(Byte.init(bitPattern:))
+                    return try await pieces.next(isolation: #isolation).map { [Byte](bitPatterns: $0) }
                 } catch {
                     failure.record(error)
                     throw .interrupted

@@ -60,7 +60,7 @@ As in Apple's package, a call is streamed on Apple platforms unless `httpBodyPro
 
 Two things here that no public name shows. The sizes of the buffers of a streamed call are http-client's. When the body of a streamed request throws, the call ends with that error; Apple's package waits until the session's time limit ends it.
 
-The fork's own test, `Tests/Same Input`, gives Apple's package and this one the same calls, made from a seed, against a local server: methods, paths, header fields, bodies, redirects, and answers that are whole, in chunks, cut off or missing. It compares the answer and what the server received. `rule codes fork input` runs it.
+The fork's own test, `Tests/Same Input`, gives Apple's package and this one the same calls, made from a seed, against a local server: methods, paths, header fields, bodies, redirects, and answers that are whole, in chunks, cut off or missing. It compares the answer and what the server received. Its sessions keep no cache, which would carry the answer to one call into the next. `rule codes fork input` runs it.
 
 No rule.codes package depends on this one.
 

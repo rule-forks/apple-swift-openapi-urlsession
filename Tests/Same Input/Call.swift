@@ -77,6 +77,9 @@ extension Call {
     private static func session() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 10
+        // A cache would carry one call's answer or permanent redirect into the next, at a moment each side picks by itself.
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: configuration)
     }
 
