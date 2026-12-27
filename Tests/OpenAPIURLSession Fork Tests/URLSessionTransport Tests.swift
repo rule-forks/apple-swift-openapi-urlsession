@@ -21,7 +21,12 @@ struct `URLSessionTransport Tests` {
         let error = await #expect(throws: URLError.self) {
             _ = try await transport.send(Self.request, body: nil, baseURL: URL(string: "http://127.0.0.1:1")!, operationID: "a")
         }
-        #expect(error?.code == .cannotConnectToHost)
+        // On Windows the session does not report the refusal: the call ends at its request timeout, as the original's does.
+        #if os(Windows)
+            #expect(error?.code == .timedOut)
+        #else
+            #expect(error?.code == .cannotConnectToHost)
+        #endif
     }
 
     @Test
